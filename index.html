@@ -1,0 +1,231 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#edf2ff">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="ARRY">
+<link rel="manifest" href="./manifest.json">
+<link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
+<link rel="apple-touch-icon" href="./icon-192.png">
+<title>ARRY — Your Personal AI Assistant</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap');
+:root{--ink:#17245e;--muted:#7883ae;--blue:#287bff;--cyan:#11c9ec;--violet:#8560f4;--line:rgba(119,151,239,.24);--glass:rgba(255,255,255,.64);--shadow:0 14px 38px rgba(85,111,196,.13)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;width:100%;height:100%;overflow:hidden}
+body{font-family:'DM Sans',sans-serif;color:var(--ink);background:radial-gradient(ellipse at 14% 8%,#c8e6ff 0,transparent 30%),radial-gradient(ellipse at 88% 13%,#f3caff 0,transparent 27%),radial-gradient(ellipse at 80% 90%,#d4d8ff 0,transparent 30%),linear-gradient(135deg,#f5f8ff,#e9efff 55%,#fdf1ff)}
+button,input,textarea,select{font:inherit}
+button{cursor:pointer}
+.bg-orb{position:fixed;border-radius:50%;filter:blur(1px);pointer-events:none;z-index:0;opacity:.62}
+.bg-orb.one{width:260px;height:260px;left:-120px;top:17%;background:radial-gradient(circle at 35% 30%,#fff 0,#c5eaff 28%,#a6b7ff 67%,transparent 72%)}
+.bg-orb.two{width:330px;height:330px;right:-180px;top:43%;background:radial-gradient(circle at 35% 30%,#fff 0,#f7c8f6 33%,#b7c5ff 70%,transparent 74%)}
+.bg-orb.three{width:230px;height:230px;left:10%;bottom:-160px;background:radial-gradient(circle at 35% 30%,#fff 0,#d9c9ff 38%,#a9d9ff 72%,transparent 75%)}
+.app{height:100dvh;max-width:480px;margin:auto;position:relative;z-index:1;padding:env(safe-area-inset-top) 16px calc(env(safe-area-inset-bottom) + 12px);display:flex;flex-direction:column;overflow:hidden}
+.statusbar{height:30px;display:flex;justify-content:space-between;align-items:center;padding:0 7px;color:#17224e;font-size:12px;font-weight:700;flex:none}
+.status-right{display:flex;align-items:center;gap:5px}
+.topbar{height:54px;display:flex;align-items:center;justify-content:space-between;flex:none}
+.round{height:42px;width:42px;border:1px solid rgba(255,255,255,.8);border-radius:50%;background:rgba(255,255,255,.7);box-shadow:0 5px 16px rgba(90,113,194,.12);display:grid;place-items:center;color:#4856a6}
+.round svg{width:19px;height:19px}
+.brand{font:800 19px 'Manrope',sans-serif;letter-spacing:5px;color:#202b78}
+.top-title{font:700 15px 'Manrope';color:#20265e}
+.profile{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(145deg,#f9d4c6,#b8d8ff);border:2px solid #fff;color:#31417d;font-weight:800}
+.content{flex:1;min-height:0;display:flex;flex-direction:column;overflow:auto;scrollbar-width:none;padding-bottom:4px}
+.content::-webkit-scrollbar{display:none}
+.page{display:none;min-height:100%;flex-direction:column;align-items:center}
+.page.active{display:flex}
+.greeting{text-align:center;margin:22px 0 8px;font:500 22px/1.35 'Manrope',sans-serif;letter-spacing:-.6px;color:#28346e}
+.greeting span{display:block;font-weight:700;color:#26306d}
+.subgreet{font-size:12px;color:#7c85ad;text-align:center;margin:0 0 12px}
+.orb-stage{width:100%;height:250px;display:grid;place-items:center;position:relative;flex:none}
+.orb-stage.large{height:330px}
+.orb-shadow{position:absolute;width:150px;height:18px;bottom:28px;border-radius:50%;background:rgba(94,91,202,.2);filter:blur(14px)}
+.ai-orb{width:152px;height:152px;border-radius:50%;position:relative;display:grid;place-items:center;background:radial-gradient(circle at 34% 25%,#edcaff 0,#b77bff 24%,#6a55f4 56%,#2589fa 82%,#8deeff 100%);box-shadow:0 0 0 7px rgba(255,255,255,.65),0 0 0 11px rgba(133,169,255,.3),0 0 32px rgba(103,100,255,.48),inset 0 4px 18px rgba(255,255,255,.72);animation:float 4s ease-in-out infinite}
+.ai-orb:before,.ai-orb:after{content:"";position:absolute;border-radius:50%;inset:-22px;border:1px solid rgba(255,255,255,.82);box-shadow:0 0 18px rgba(99,169,255,.23)}
+.ai-orb:after{inset:-36px;border-color:rgba(255,255,255,.45)}
+.orb-core{display:flex;gap:19px;align-items:center}
+.orb-core i{width:10px;height:28px;background:white;border-radius:10px;box-shadow:0 0 12px white}
+.orb-ring{position:absolute;width:206px;height:206px;border:1px solid rgba(255,255,255,.54);border-radius:50%;animation:spin 24s linear infinite}
+.orb-ring:before{content:"";position:absolute;inset:12px;border:1px dashed rgba(255,255,255,.48);border-radius:50%}
+.orb-stage.thinking .orb-ring{animation-duration:5s;border-color:#ffce69}
+.orb-stage.listening .ai-orb{box-shadow:0 0 0 7px rgba(255,255,255,.8),0 0 0 15px rgba(38,208,255,.23),0 0 40px rgba(31,175,255,.65)}
+@keyframes spin{to{transform:rotate(360deg)}}@keyframes float{50%{transform:translateY(-7px) scale(1.025)}}
+.tagline{font-size:12px;color:#58649b;margin:0 0 18px}
+.action-grid{width:100%;display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin:10px 0 14px}
+.action-card{min-height:82px;border:1px solid rgba(255,255,255,.9);border-radius:18px;background:linear-gradient(145deg,rgba(255,255,255,.85),rgba(241,246,255,.66));box-shadow:0 7px 18px rgba(95,119,199,.1);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;color:#26336f;font-size:11px;font-weight:600;transition:.18s}
+.action-card:active,.quick:active,.round:active{transform:scale(.96)}
+.action-card svg{width:22px;height:22px;color:#287bff;stroke-width:2}
+.action-grid.two{grid-template-columns:repeat(2,1fr)}
+.action-grid.two .action-card{min-height:94px}
+.promptbar{display:flex;align-items:center;gap:8px;width:100%;padding:7px 8px;border-radius:30px;border:1px solid rgba(255,255,255,.95);background:rgba(255,255,255,.78);box-shadow:0 8px 22px rgba(94,112,191,.12);margin-top:auto;flex:none}
+.promptbar input{flex:1;min-width:0;border:0;outline:0;background:transparent;color:#27336d;font-size:13px;padding:8px 3px}
+.promptbar input::placeholder{color:#929bc0}
+.plus{width:38px;height:38px;border-radius:50%;border:0;background:linear-gradient(145deg,#f4f2ff,#dbe4ff);color:#6556c7;font-size:23px}
+.mic{width:48px;height:48px;border-radius:50%;border:2px solid rgba(255,255,255,.85);background:linear-gradient(145deg,#18d7ef,#2676ff 70%,#8158f4);box-shadow:0 6px 17px rgba(38,123,255,.3);color:#fff;display:grid;place-items:center}
+.mic svg{width:22px;height:22px}
+.send{width:36px;height:36px;border:0;border-radius:50%;background:#e9edff;color:#4962be;display:grid;place-items:center}
+.send svg{width:17px;height:17px}
+.quick-row{display:flex;gap:8px;overflow:auto;width:100%;padding:4px 1px 9px;scrollbar-width:none}
+.quick{flex:none;border:1px solid rgba(255,255,255,.9);background:rgba(255,255,255,.72);border-radius:14px;padding:9px 12px;color:#4b568e;font-size:11px;display:flex;align-items:center;gap:6px;box-shadow:0 4px 12px rgba(90,110,190,.07)}
+.quick svg{width:16px;height:16px;color:#397fff}
+.bottom-nav{height:65px;display:flex;align-items:center;justify-content:space-around;flex:none;margin-top:7px;border:1px solid rgba(255,255,255,.65);border-radius:22px;background:rgba(255,255,255,.56);box-shadow:0 8px 25px rgba(94,112,191,.1);backdrop-filter:blur(18px)}
+.nav-item{border:0;background:transparent;color:#66719b;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-size:9px;min-width:54px;height:54px}
+.nav-item svg{width:20px;height:20px;stroke-width:1.9}
+.nav-item.active{color:#287bff}
+.nav-item.active .nav-icon{background:linear-gradient(145deg,#d9f8ff,#b9caff);box-shadow:0 4px 13px rgba(56,133,255,.18);border:1px solid white;border-radius:13px;padding:7px;width:42px;height:40px}
+.voice-copy{text-align:center;max-width:310px;font-size:14px;line-height:1.6;color:#4f5c91;margin:7px auto 16px}
+.voice-copy strong{color:#27336e}
+.listening-text{font-size:12px;color:#287bff;margin:0 0 14px}
+.voice-controls{display:flex;align-items:center;justify-content:center;gap:26px;margin:6px 0 16px}
+.voice-main{width:74px;height:74px;border-radius:50%;border:5px solid rgba(255,255,255,.72);background:linear-gradient(145deg,#19d9e8,#287bff 72%,#7859f1);box-shadow:0 0 0 9px rgba(62,192,255,.12),0 8px 22px rgba(48,124,255,.3);display:grid;place-items:center;color:#fff}
+.voice-main svg{width:29px;height:29px}
+.voice-side{width:48px;height:48px;border-radius:50%;border:1px solid rgba(255,255,255,.9);background:rgba(255,255,255,.7);display:grid;place-items:center;color:#52619a}
+.voice-side svg{width:19px;height:19px}
+.wave{height:36px;display:flex;align-items:center;justify-content:center;gap:4px;margin:0 auto 16px}
+.wave i{width:3px;border-radius:5px;background:linear-gradient(#16cce8,#3484ff);height:9px;animation:wave 1s ease-in-out infinite}
+.wave i:nth-child(2n){animation-delay:.2s}.wave i:nth-child(3n){animation-delay:.4s}
+@keyframes wave{50%{height:28px}}
+.panel-title{font:700 19px 'Manrope';align-self:flex-start;margin:12px 0 16px;color:#202b6d}
+.setting-card,.memory-card,.chat-card{width:100%;border:1px solid rgba(255,255,255,.92);border-radius:18px;background:rgba(255,255,255,.68);box-shadow:0 7px 20px rgba(91,111,190,.09);padding:14px;margin-bottom:11px}
+.setting-label{font-size:12px;font-weight:700;color:#29356f;margin-bottom:9px}
+.field{width:100%;height:43px;border:1px solid #e2e8ff;border-radius:12px;background:rgba(255,255,255,.85);padding:0 12px;color:#303b75;outline:0;font-size:12px}
+.setting-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 0;border-bottom:1px solid rgba(144,159,218,.16);font-size:12px;font-weight:600;color:#344078}
+.switch{appearance:none;width:42px;height:24px;border-radius:20px;background:#d8def5;position:relative;cursor:pointer;flex:none}
+.switch:before{content:"";position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:white;box-shadow:0 1px 5px #aab5d4;transition:.2s}
+.switch:checked{background:linear-gradient(90deg,#27c9ee,#327bff)}.switch:checked:before{left:21px}
+.range{width:100%;accent-color:#287bff}
+.primary{width:100%;height:46px;border:0;border-radius:25px;color:white;font-size:13px;font-weight:700;background:linear-gradient(100deg,#40c9f4,#267aff 70%,#6a64f2);box-shadow:0 7px 16px rgba(42,125,255,.22)}
+.tabs{display:flex;gap:8px;width:100%;margin-bottom:13px}
+.tab{flex:1;height:40px;border:1px solid rgba(255,255,255,.9);border-radius:22px;background:rgba(255,255,255,.65);color:#5b6495;font-size:12px}
+.tab.active{background:linear-gradient(100deg,#438bff,#12c8ec);color:white;box-shadow:0 6px 15px rgba(44,129,255,.2)}
+.memory-item{display:flex;align-items:center;gap:10px;padding:12px;border-radius:14px;background:rgba(255,255,255,.72);border:1px solid rgba(255,255,255,.95);margin-bottom:9px;box-shadow:0 4px 12px rgba(87,109,190,.07)}
+.memory-item .memory-icon{font-size:19px}.memory-item span:nth-child(2){flex:1;font-size:12px;line-height:1.4;color:#303c78}
+.delete{border:0;background:transparent;color:#6775a6;padding:7px}
+.add-note{width:100%;height:46px;border:1px solid rgba(255,255,255,.95);border-radius:24px;background:rgba(197,211,255,.55);color:#354aa0;font-size:13px;font-weight:700}
+.chat-list{width:100%;display:flex;flex-direction:column;gap:10px;margin-bottom:12px}
+.bubble{max-width:86%;padding:11px 13px;border-radius:16px;background:rgba(255,255,255,.8);box-shadow:0 4px 12px rgba(91,111,190,.07);font-size:12px;line-height:1.5;color:#344078}
+.bubble.user{align-self:flex-end;background:linear-gradient(110deg,#d9f6ff,#e1e6ff)}
+.bubble.ai{align-self:flex-start;border-left:3px solid #39bfe9}
+.thinking-label{padding:9px 17px;border-radius:22px;background:linear-gradient(100deg,#fff0c9,#ffe4a0);color:#9b6500;font-size:12px;font-weight:700;box-shadow:0 4px 12px rgba(231,175,69,.16);margin-bottom:5px}
+.thinking-core{width:180px;height:180px;border-radius:50%;display:grid;place-items:center;position:relative;background:conic-gradient(from 20deg,#27c9ee,#fff,#8a6bff,#ffbd55,#27c9ee);padding:5px;animation:spin 7s linear infinite}
+.thinking-core:before{content:"";position:absolute;inset:11px;border-radius:50%;border:5px dashed rgba(255,255,255,.75)}
+.thinking-core .ai-orb{width:132px;height:132px;animation:none}
+.empty{font-size:12px;color:#8a94b8;text-align:center;padding:20px}
+.toast{position:fixed;z-index:20;left:50%;bottom:calc(env(safe-area-inset-bottom) + 82px);transform:translate(-50%,12px);opacity:0;pointer-events:none;background:#fff;border:1px solid #dfe7ff;border-radius:22px;padding:10px 15px;font-size:11px;color:#394b91;box-shadow:0 8px 22px rgba(65,89,165,.16);transition:.2s;white-space:nowrap}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+@media(min-width:600px){body{display:grid;place-items:center}.app{height:min(900px,100dvh);border-radius:34px;border:1px solid rgba(255,255,255,.85);box-shadow:0 25px 90px rgba(72,91,166,.18);background:rgba(246,249,255,.32)}}
+@media(max-height:720px){.greeting{margin-top:8px;font-size:19px}.orb-stage{height:205px}.orb-stage.large{height:245px}.ai-orb{width:130px;height:130px}.orb-ring{width:180px;height:180px}.action-card{min-height:70px}.bottom-nav{height:58px}}
+</style>
+</head>
+<body>
+<div class="bg-orb one"></div><div class="bg-orb two"></div><div class="bg-orb three"></div>
+<div class="app">
+ <div class="statusbar"><span id="statusTime">9:41</span><span class="status-right"><svg width="43" height="14" viewBox="0 0 43 14" fill="none"><path d="M2 11V8M7 11V6M12 11V4M17 11V2" stroke="#17245e" stroke-width="2" stroke-linecap="round"/><path d="M23 5c3-3 8-3 11 0M26 8c2-2 4-2 6 0" stroke="#17245e" stroke-width="1.5" stroke-linecap="round"/><rect x="36" y="3" width="6" height="8" rx="2" fill="#17245e"/></svg></span></div>
+ <header class="topbar"><button class="round" id="menuBtn" aria-label="Open menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button><div class="top-title" id="topTitle"><span class="brand">ARRY</span></div><button class="round" id="topAction" aria-label="Settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 8.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7Z"/><path d="m19.4 15 .1.1 1.4 1.1-1.5 2.6-1.7-.7a8 8 0 0 1-1.5.9l-.3 1.8h-3l-.3-1.8a8 8 0 0 1-1.5-.9l-1.7.7-1.5-2.6 1.4-1.1a7 7 0 0 1 0-1.8l-1.4-1.1 1.5-2.6 1.7.7a8 8 0 0 1 1.5-.9l.3-1.8h3l.3 1.8a8 8 0 0 1 1.5.9l1.7-.7 1.5 2.6-1.4 1.1a7 7 0 0 1 0 1.8Z" transform="translate(-1 -1) scale(.96)"/></svg></button></header>
+ <div class="content">
+  <section class="page active" id="home">
+   <div class="greeting">Good evening.<span>All systems nominal.</span>How can I assist you?</div>
+   <div class="orb-stage"><div class="orb-ring"></div><div class="ai-orb"><div class="orb-core"><i></i><i></i></div></div><div class="orb-shadow"></div></div>
+   <div class="tagline">Smarter. Simpler. Yours.</div>
+   <div class="action-grid">
+    <button class="action-card" data-go="assist"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="2"/><path d="m4 17 5-4 3 2 4-5 4 7"/></svg>Create an image</button>
+    <button class="action-card" data-go="assist"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M12 3v18M7 8h10M7 13h7"/><path d="M19 5a2 2 0 0 0-2-2H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V5Z"/></svg>Give me ideas</button>
+    <button class="action-card" data-go="assist"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M6 3h9l4 4v14H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Z"/><path d="M14 3v5h5M8 13h8M8 17h6"/></svg>Do the task</button>
+    <button class="action-card" data-go="assist"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M4 5h16v14H4zM8 9h8M8 13h5"/><path d="m15 17 2 2 4-5"/></svg>Translate the text</button>
+    <button class="action-card" data-go="memory"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M6 4h12v17l-6-4-6 4V4Z"/><path d="M9 8h6M9 11h6"/></svg>Save a note</button>
+    <button class="action-card" data-go="voice"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="9" y="3" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3M9 21h6"/></svg>Talk to ARRY</button>
+   </div>
+   <div class="quick-row">
+    <button class="quick" data-quick="weather"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4m11.4 11.4 1.4 1.4M2 12h2m16 0h2"/></svg>Weather</button>
+    <button class="quick" data-go="memory"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M6 4h12v16H6zM9 8h6M9 12h6"/></svg>Notes</button>
+    <button class="quick" data-quick="timer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6"/></svg>Timer</button>
+    <button class="quick" data-quick="google">Google</button><button class="quick" data-quick="youtube">YouTube</button><button class="quick" data-quick="maps">Maps</button>
+   </div>
+   <div class="promptbar"><button class="plus" id="plusBtn">+</button><input id="askInput" placeholder="Ask ARRY anything..." autocomplete="off"><button class="mic" id="homeMic" aria-label="Voice input"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="3" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3M9 21h6"/></svg></button><button class="send" id="sendHome" aria-label="Send"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m4 4 17 8-17 8 3-8-3-8Z"/><path d="M7 12h14"/></svg></button></div>
+  </section>
+  <section class="page" id="assist">
+   <div class="greeting" style="margin-top:14px">What can I help you<span>with today?</span></div>
+   <div class="orb-stage" style="height:205px"><div class="ai-orb" style="background:radial-gradient(circle at 30% 25%,#faffd6,#c6f18d 35%,#5fd7dd 72%,#62b9ff)"></div></div>
+   <div class="action-grid two">
+    <button class="action-card" data-task="Image generation"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="2"/><path d="m4 17 5-4 3 2 4-5 4 7"/></svg>Generating Image</button>
+    <button class="action-card" data-task="Create a note"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M6 3h9l4 4v14H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Z"/><path d="M14 3v5h5M8 13h8M8 17h6"/></svg>Create Note</button>
+    <button class="action-card" data-task="Schedule a meeting"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4m10-4v4M3 10h18M8 14h3"/></svg>Scheduling Meeting</button>
+    <button class="action-card" data-task="Write a note"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="m4 16-.8 4.8L8 20l11-11-4-4L4 16Z"/><path d="m13.5 6.5 4 4"/></svg>Writing Note</button>
+   </div>
+   <div class="promptbar"><button class="plus" id="assistPlus">+</button><input id="assistInput" placeholder="Ask ARRY anything..."><button class="mic" id="assistMic" aria-label="Voice input"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="3" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3M9 21h6"/></svg></button><button class="send" id="sendAssist"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m4 4 17 8-17 8 3-8-3-8Z"/></svg></button></div>
+  </section>
+  <section class="page" id="voice">
+   <div class="top-title" style="margin:12px 0 2px">Voice chat</div>
+   <div class="orb-stage large" id="voiceOrb"><div class="orb-ring"></div><div class="ai-orb"><div class="orb-core"><i></i><i></i></div></div></div>
+   <div class="wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+   <div class="listening-text" id="voiceState">Ready when you are</div>
+   <div class="voice-copy"><strong>Hello!</strong> I can help you answer questions, explain topics, write content, or just chat casually. Ask me anything!</div>
+   <div class="voice-controls"><button class="voice-side" id="voiceChatBtn" aria-label="Open chat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 5h16v12H9l-5 4V5Z"/><path d="M8 10h8M8 13h5"/></svg></button><button class="voice-main" id="voiceMic" aria-label="Start listening"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="3" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3M9 21h6"/></svg></button><button class="voice-side" id="voiceClose" aria-label="End voice chat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div>
+   <div class="promptbar"><input id="voiceText" placeholder="Type a message instead..."><button class="send" id="sendVoice"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m4 4 17 8-17 8 3-8-3-8Z"/></svg></button></div>
+  </section>
+  <section class="page" id="chat">
+   <div class="panel-title">Chat history</div><div class="chat-list" id="chatList"><div class="empty">Your conversations will appear here.</div></div>
+   <div class="promptbar"><input id="chatInput" placeholder="Ask ARRY anything..."><button class="send" id="sendChat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m4 4 17 8-17 8 3-8-3-8Z"/></svg></button></div>
+  </section>
+  <section class="page" id="settings">
+   <div class="panel-title">Settings</div>
+   <div class="setting-card"><div class="setting-label">Gemini API Key</div><input class="field" id="apiKey" type="password" placeholder="Enter your API key"><div class="setting-row"><span>Voice Reply</span><input class="switch" type="checkbox" id="voiceToggle" checked></div><div class="setting-row" style="display:block"><div style="display:flex;justify-content:space-between;margin-bottom:10px"><span>Speech Speed</span><span id="speedValue">1.0x</span></div><input class="range" id="speed" type="range" min=".7" max="1.4" step=".1" value="1"></div><div class="setting-row" style="display:block;border:0"><div class="setting-label">Personality</div><select class="field" id="tone"><option>Friendly</option><option>Calm & precise</option><option>Professional</option><option>Encouraging</option></select></div></div>
+   <button class="primary" id="saveSettings">Save Settings</button>
+   <p class="empty">Your API key and preferences are stored in this browser. For a public app, connect Gemini through a secure backend.</p>
+  </section>
+  <section class="page" id="memory">
+   <div class="panel-title">Memory & Notes</div><div class="tabs"><button class="tab active" data-tab="notes">My Notes</button><button class="tab" data-tab="facts">Personal Facts</button></div>
+   <div id="memoryList" style="width:100%"></div>
+   <button class="add-note" id="addNote">＋ &nbsp; Add Note</button>
+  </section>
+  <section class="page" id="thinking">
+   <div class="thinking-label">● &nbsp; Thinking...</div>
+   <div class="orb-stage large thinking" style="height:290px"><div class="thinking-core"><div class="ai-orb"><div class="orb-core"><i></i><i></i></div></div></div></div>
+   <div class="greeting" style="font-size:14px;margin:8px">Analyzing your request...</div><div class="wave"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+  </section>
+ </div>
+ <nav class="bottom-nav">
+  <button class="nav-item active" data-nav="home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="m3 11 9-8 9 8v9a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1v-9Z"/></svg><span>Home</span></button>
+  <button class="nav-item" data-nav="chat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M4 5h16v12H9l-5 4V5Z"/><path d="M8 9h8M8 13h5"/></svg><span>Chat</span></button>
+  <button class="nav-item" data-nav="assist"><span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="m12 2 1.7 6.3L20 10l-6.3 1.7L12 18l-1.7-6.3L4 10l6.3-1.7L12 2Z"/><path d="m19 15 .8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8L19 15Z"/></svg></span><span>AI</span></button>
+  <button class="nav-item" data-nav="settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="12" cy="12" r="3"/><path d="m19 13.5 1.3 1-1.5 2.6-1.6-.6a7 7 0 0 1-1.5.9l-.3 1.7h-3l-.3-1.7a7 7 0 0 1-1.5-.9l-1.6.6-1.5-2.6 1.3-1a7 7 0 0 1 0-2l-1.3-1 1.5-2.6 1.6.6a7 7 0 0 1 1.5-.9l.3-1.7h3l.3 1.7a7 7 0 0 1 1.5.9l1.6-.6 1.5 2.6-1.3 1a7 7 0 0 1 0 2Z"/></svg><span>Settings</span></button>
+ </nav>
+</div>
+<div class="toast" id="toast"></div>
+<script>
+(()=>{const $=s=>document.querySelector(s),$$=s=>document.querySelectorAll(s);let current='home',recognition=null,voiceOn=false,memTab='notes',timer=null;
+const titles={home:'ARRY',assist:'Assist',voice:'Voice chat',chat:'Chat history',settings:'Settings',memory:'Memory & Notes',thinking:'ARRY'};
+function go(id){if(!$('#'+id))return;current=id;$$('.page').forEach(p=>p.classList.toggle('active',p.id===id));$$('[data-nav]').forEach(b=>b.classList.toggle('active',b.dataset.nav===id));$('#topTitle').textContent=titles[id]||'ARRY';$('#topAction').style.visibility=id==='settings'?'hidden':'visible';if(id==='memory')renderMemory();if(id==='chat')renderChat();if(id==='settings')loadSettings();$('.content').scrollTop=0}
+$$('[data-nav]').forEach(b=>b.onclick=()=>go(b.dataset.nav));$$('[data-go]').forEach(b=>b.onclick=()=>go(b.dataset.go));$('#topAction').onclick=()=>go('settings');$('#menuBtn').onclick=()=>go('memory');
+function toast(t){let el=$('#toast');el.textContent=t;el.classList.add('show');setTimeout(()=>el.classList.remove('show'),2200)}
+function getMem(){try{return JSON.parse(localStorage.getItem('arry_memory')||'[]')}catch{return[]}}
+function renderMemory(){let list=$('#memoryList');list.innerHTML='';let arr=getMem().filter(x=>memTab==='facts'?x.type==='facts':x.type!=='facts');if(!arr.length){let e=document.createElement('div');e.className='empty';e.textContent='Nothing saved here yet. Add a note to build your memory.';list.append(e)}arr.forEach(item=>{let row=document.createElement('div');row.className='memory-item';let icon=document.createElement('span');icon.className='memory-icon';icon.textContent=item.type==='facts'?'♥':'✦';let txt=document.createElement('span');txt.textContent=item.text;let del=document.createElement('button');del.className='delete';del.setAttribute('aria-label','Delete note');del.innerHTML='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 7h16M10 11v6m4-6v6M5 7l1 14h12l1-14M9 7V4h6v3"/></svg>';del.onclick=()=>{localStorage.setItem('arry_memory',JSON.stringify(getMem().filter(x=>x.id!==item.id)));renderMemory()};row.append(icon,txt,del);list.append(row)})}
+$$('[data-tab]').forEach(b=>b.onclick=()=>{$$('[data-tab]').forEach(x=>x.classList.toggle('active',x===b));memTab=b.dataset.tab;renderMemory()});
+$('#addNote').onclick=()=>{let text=prompt('What would you like ARRY to remember?');if(!text||!text.trim())return;let a=getMem();a.push({id:Date.now(),text:text.trim(),type:memTab});localStorage.setItem('arry_memory',JSON.stringify(a));renderMemory();toast('Saved to ARRY memory')};
+function loadSettings(){$('#apiKey').value=localStorage.getItem('arry_key')||'';$('#voiceToggle').checked=localStorage.getItem('arry_voice')!=='off';$('#speed').value=localStorage.getItem('arry_speed')||'1';$('#speedValue').textContent=Number($('#speed').value).toFixed(1)+'x';$('#tone').value=localStorage.getItem('arry_tone')||'Friendly'}
+$('#speed').oninput=()=>$('#speedValue').textContent=Number($('#speed').value).toFixed(1)+'x';
+$('#saveSettings').onclick=()=>{localStorage.setItem('arry_key',$('#apiKey').value.trim());localStorage.setItem('arry_voice',$('#voiceToggle').checked?'on':'off');localStorage.setItem('arry_speed',$('#speed').value);localStorage.setItem('arry_tone',$('#tone').value);toast('Settings saved')};
+function messages(){try{return JSON.parse(sessionStorage.getItem('arry_chat')||'[]')}catch{return[]}}
+function addMsg(text,who){let a=messages();a.push({text,who,time:Date.now()});sessionStorage.setItem('arry_chat',JSON.stringify(a));renderChat()}
+function renderChat(){let list=$('#chatList');list.innerHTML='';let a=messages();if(!a.length){list.innerHTML='<div class="empty">Your conversations will appear here.</div>';return}a.forEach(m=>{let b=document.createElement('div');b.className='bubble '+m.who;b.textContent=m.text;list.append(b)})}
+function localAnswer(text){let q=text.toLowerCase();if(q.includes('time'))return 'It is '+new Date().toLocaleTimeString()+'.';if(q.includes('date'))return 'Today is '+new Date().toLocaleDateString()+'.';if(q.includes('hello')||q.includes('hi'))return 'Hello! All systems are nominal. What can I help you with?';if(q.includes('remember'))return 'I can save that for you. Open Memory & Notes and add it to your personal memory.';return 'I am ready to help. Add your Gemini API key in Settings to enable AI-powered responses. This preview keeps your interface and local memory working without a server.'}
+async function ask(text){if(!text.trim())return;addMsg(text,'user');go('thinking');let reply='';let key=localStorage.getItem('arry_key');try{if(!key){await new Promise(r=>setTimeout(r,700));reply=localAnswer(text)}else{let tone=localStorage.getItem('arry_tone')||'Friendly';let memory=getMem().map(x=>x.text).join('\n');let res=await fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key='+encodeURIComponent(key),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({systemInstruction:{parts:[{text:'You are ARRY, a helpful personal assistant. Tone: '+tone+'. Use this personal context when relevant: '+memory}]},contents:[{role:'user',parts:[{text}]}]})});let data=await res.json();if(!res.ok)throw Error(data.error?.message||'Gemini request failed');reply=data.candidates?.[0]?.content?.parts?.map(p=>p.text||'').join('')||'I could not form a response.'}}catch(e){reply='I could not connect: '+e.message}addMsg(reply,'ai');go('chat');if(localStorage.getItem('arry_voice')!=='off'&&'speechSynthesis'in window){let u=new SpeechSynthesisUtterance(reply);u.rate=Number(localStorage.getItem('arry_speed')||1);speechSynthesis.cancel();speechSynthesis.speak(u)}}
+function bindAsk(input,btn){$(btn).onclick=()=>{let v=$(input).value;$(input).value='';ask(v)};$(input).addEventListener('keydown',e=>{if(e.key==='Enter')$(btn).click()})}
+bindAsk('#askInput','#sendHome');bindAsk('#assistInput','#sendAssist');bindAsk('#chatInput','#sendChat');bindAsk('#voiceText','#sendVoice');
+$$('[data-task]').forEach(b=>b.onclick=()=>{let task=b.dataset.task;if(task==='Create a note'){go('memory');return}$('#assistInput').value=task+': ';$('#assistInput').focus()});
+function startVoice(){let SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR){toast('Voice input works best in Chrome');return}if(recognition){try{recognition.stop()}catch{}}recognition=new SR();recognition.lang=navigator.language||'en-IN';recognition.interimResults=false;recognition.onstart=()=>{$('#voiceState').textContent='Listening...';$('#voiceOrb').classList.add('listening')};recognition.onresult=e=>{let t=e.results[0][0].transcript;$('#voiceState').textContent='Heard: '+t;ask(t)};recognition.onerror=()=>{$('#voiceState').textContent='Microphone unavailable';$('#voiceOrb').classList.remove('listening')};recognition.onend=()=>$('#voiceOrb').classList.remove('listening');try{recognition.start()}catch{toast('Microphone is busy')}}
+$('#homeMic').onclick=()=>{go('voice');startVoice()};$('#assistMic').onclick=()=>{go('voice');startVoice()};$('#voiceMic').onclick=startVoice;$('#voiceClose').onclick=()=>go('home');$('#voiceChatBtn').onclick=()=>go('chat');$('#plusBtn').onclick=()=>go('assist');$('#assistPlus').onclick=()=>go('memory');
+$$('[data-quick]').forEach(b=>b.onclick=()=>{let a=b.dataset.quick;if(a==='timer'){let n=prompt('Timer duration in minutes','5');if(n&&Number(n)>0){clearTimeout(timer);timer=setTimeout(()=>{toast('Timer complete');if('speechSynthesis'in window)speechSynthesis.speak(new SpeechSynthesisUtterance('Your timer is complete'))},Number(n)*60000);toast('Timer set for '+n+' minutes')}}else if(a==='weather'){if(!navigator.geolocation){toast('Location is unavailable');return}toast('Requesting local weather...');navigator.geolocation.getCurrentPosition(async p=>{try{let r=await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${p.coords.latitude}&longitude=${p.coords.longitude}&current=temperature_2m`);let d=await r.json();toast('Current temperature: '+Math.round(d.current.temperature_2m)+'°C')}catch{toast('Weather unavailable')}},()=>toast('Location permission denied'))}else{let u={google:'https://google.com',youtube:'https://youtube.com',maps:'https://maps.google.com'}[a];window.open(u,'_blank','noopener')}});
+function tick(){let d=new Date();$('#statusTime').textContent=d.toLocaleTimeString([],{hour:'2-digit',minute:'2-digit',hour12:false})}tick();setInterval(tick,1000);loadSettings();go('home');
+})();
+</script>
+<script>
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./sw.js').catch(() => {});
+  });
+}
+</script>
+</body></html>

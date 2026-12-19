@@ -1,0 +1,43 @@
+ARRY — APK-Ready Setup Guide (100% Free)
+=========================================
+
+Files in this ZIP:
+- index.html      (complete ARRY UI + voice + memory + Gemini integration + PWA tags)
+- manifest.json   (app name, colors, fullscreen mode for Android APK)
+- sw.js           (service worker required by PWABuilder)
+- icon-192.png    (Android icon 192x192)
+- icon-512.png    (Android icon 512x512)
+- SETUP-STEPS.txt (this guide)
+
+SECURITY NOTE:
+Your Gemini API key is NOT hardcoded inside index.html so it stays safe
+when uploaded to a public GitHub repo. Add your key privately inside the
+app's Settings screen after opening it on your phone.
+
+STEP 1 — Upload to GitHub Pages (Free HTTPS)
+1. Unzip this folder.
+2. Go to github.com -> New repository -> name it "arry-assistant" -> Public -> Create.
+3. Click "Add file" -> "Upload files".
+4. Upload all 5 app files (index.html, manifest.json, sw.js, icon-192.png, icon-512.png)
+   directly to the root of the repo (NOT inside a subfolder).
+5. Click "Commit changes".
+6. Go to Settings -> Pages -> Branch: "main" / "(root)" -> Save.
+7. Wait 1-2 minutes. Your live link will be:
+   https://YOUR-USERNAME.github.io/arry-assistant/
+
+STEP 2 — Test on Your Phone & Add API Key
+1. Open your GitHub Pages link in Chrome on Android.
+2. Tap the Settings gear icon -> paste your Gemini API key -> Save Settings.
+3. Tap the glowing orb or mic button and test talking to ARRY.
+
+Note on Gemini key: Standard Google AI Studio keys start with "AIza...".
+If your key returns an error, open aistudio.google.com -> Get API key
+and generate a fresh Gemini API key.
+
+STEP 3 — Wrap into Android APK (Free, No Android Studio)
+1. Go to https://www.pwabuilder.com
+2. Paste your live GitHub Pages URL and click Start.
+3. Verify the Manifest & Service Worker checks pass.
+4. Click "Package for stores" -> Android -> Generate Package -> Download.
+5. Unzip the download on your phone, tap the .apk file, allow
+   "Install from unknown apps", and launch ARRY from your home screen.
